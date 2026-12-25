@@ -38,9 +38,12 @@ header{
 
 input,button,textarea{font:inherit}
 
+input{
+ min-width:0;
+}
+
 .search input{
  flex:1;
- min-width:0;
  padding:12px;
  border:1px solid #777;
  border-radius:8px;
@@ -48,8 +51,7 @@ input,button,textarea{font:inherit}
  color:#fff;
 }
 
-.search input::placeholder,
-textarea::placeholder{color:#aaa}
+input::placeholder,textarea::placeholder{color:#aaa}
 
 button{
  cursor:pointer;
@@ -59,6 +61,53 @@ button{
  background:#ffd600;
  color:#000;
  font-weight:bold;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.auth-area{
+ margin-top:14px;
+ padding:14px;
+ background:#111;
+ border:1px solid #444;
+ border-radius:10px;
+}
+
+.auth-area h3{margin:0 0 12px}
+
+.auth-area input{
+ display:block;
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:1px solid #777;
+ border-radius:7px;
+ background:#171717;
+ color:#fff;
+}
+
+.auth-buttons{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:10px;
+}
+
+.auth-status{
+ color:#ffd600;
+ font-size:14px;
+ margin:10px 0 0;
+ overflow-wrap:anywhere;
+}
+
+.auth-message{
+ color:#ddd;
+ font-size:13px;
+ margin-top:10px;
+ overflow-wrap:anywhere;
 }
 
 nav{
@@ -158,6 +207,28 @@ textarea{
   <input id="search" placeholder="サイト内を検索...">
   <button onclick="searchPosts()">検索</button>
  </div>
+
+ <div class="auth-area">
+  <h3>会員メニュー</h3>
+
+  <div id="loggedOut">
+   <input id="email" type="email" placeholder="メールアドレス" autocomplete="email">
+   <input id="password" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password">
+
+   <div class="auth-buttons">
+    <button id="signupButton" onclick="signUp()">新規会員登録</button>
+    <button id="loginButton" onclick="signIn()">ログイン</button>
+   </div>
+  </div>
+
+  <div id="loggedIn" class="hidden">
+   <p>ログイン中：</p>
+   <p id="userEmail" class="auth-status"></p>
+   <button onclick="signOut()">ログアウト</button>
+  </div>
+
+  <p id="authMessage" class="auth-message">会員登録またはログインしてください。</p>
+ </div>
 </header>
 
 <nav>
@@ -244,51 +315,169 @@ textarea{
  Community Website
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL = "https://vahhuhahgnjwdtsedqsj.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7rMfjfOR5qrdPsXvK_GlQg_2pOLK8pj";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
+);
+
+function showMessage(message){
+ document.getElementById("authMessage").textContent = message;
+}
+
+function setLoading(loading){
+ document.getElementById("signupButton").disabled = loading;
+ document.getElementById("loginButton").disabled = loading;
+}
+
+async function signUp(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || !password){
+  showMessage("メールアドレスとパスワードを入力してください。");
+  return;
+ }
+
+ if(password.length < 6){
+  showMessage("パスワードは6文字以上にしてください。");
+  return;
+ }
+
+ setLoading(true);
+ showMessage("会員登録しています...");
+
+ const {data,error} = await supabaseClient.auth.signUp({
+  email: email,
+  password: password,
+  options:{
+   emailRedirectTo:"https://masawaka639-crypto.github.io/"
+  }
+ });
+
+ setLoading(false);
+
+ if(error){
+  showMessage("登録エラー：" + error.message);
+  return;
+ }
+
+ if(data.session){
+  showMessage("会員登録が完了しました！");
+ }else{
+  showMessage("確認メールを送信しました。メール内のリンクを開いて登録を完了してください。");
+ }
+}
+
+async function signIn(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || !password){
+  showMessage("メールアドレスとパスワードを入力してください。");
+  return;
+ }
+
+ setLoading(true);
+ showMessage("ログインしています...");
+
+ const {error} = await supabaseClient.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+
+ setLoading(false);
+
+ if(error){
+  showMessage("ログインエラー：" + error.message);
+  return;
+ }
+
+ showMessage("ログインしました！");
+ await updateAuth();
+}
+
+async function signOut(){
+ const {error} = await supabaseClient.auth.signOut();
+
+ if(error){
+  showMessage("ログアウトエラー：" + error.message);
+  return;
+ }
+
+ showMessage("ログアウトしました。");
+ await updateAuth();
+}
+
+async function updateAuth(){
+ const {data,error} = await supabaseClient.auth.getUser();
+
+ if(error){
+  console.error(error);
+ }
+
+ const user = data ? data.user : null;
+
+ document.getElementById("loggedOut").classList.toggle("hidden",!!user);
+ document.getElementById("loggedIn").classList.toggle("hidden",!user);
+
+ if(user){
+  document.getElementById("userEmail").textContent = user.email || "メールアドレス未登録";
+ }
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ document.getElementById("loggedOut").classList.toggle("hidden",!!session);
+ document.getElementById("loggedIn").classList.toggle("hidden",!session);
+
+ if(session && session.user){
+  document.getElementById("userEmail").textContent = session.user.email || "";
+ }
+});
 
 function showPage(page,btn){
-
- document.querySelectorAll('main > div').forEach(el=>{
-  el.classList.add('hidden');
+ document.querySelectorAll("main > div").forEach(el=>{
+  el.classList.add("hidden");
  });
 
- document.getElementById(page).classList.remove('hidden');
+ document.getElementById(page).classList.remove("hidden");
 
- document.querySelectorAll('nav button').forEach(el=>{
-  el.classList.remove('active');
+ document.querySelectorAll("nav button").forEach(el=>{
+  el.classList.remove("active");
  });
 
- btn.classList.add('active');
+ btn.classList.add("active");
 }
 
 function addTalk(){
-
- const input=document.getElementById('talkInput');
- const value=input.value.trim();
+ const input = document.getElementById("talkInput");
+ const value = input.value.trim();
 
  if(!value)return;
 
- const item=document.createElement('div');
+ const item = document.createElement("div");
+ item.className = "item";
+ item.textContent = value;
 
- item.className='item';
- item.textContent=value;
-
- document.getElementById('talkList').prepend(item);
-
- input.value='';
+ document.getElementById("talkList").prepend(item);
+ input.value = "";
 }
 
 function searchPosts(){
+ const q = document.getElementById("search").value.trim().toLowerCase();
 
- const q=document.getElementById('search').value.trim().toLowerCase();
-
- document.querySelectorAll('.item').forEach(item=>{
-
-  item.style.display=item.textContent.toLowerCase().includes(q)?'':'none';
-
+ document.querySelectorAll(".item").forEach(item=>{
+  item.style.display = item.textContent.toLowerCase().includes(q) ? "" : "none";
  });
 }
 
+updateAuth();
 </script>
 
 </body>
