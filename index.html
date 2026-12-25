@@ -4,121 +4,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GUGUGAGA PORTAL</title>
+<title>ググ虐コミュ</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
- background:#f3f5f8;
- color:#222;
+ background:#000;
+ color:#fff;
  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif;
 }
+
 header{
- background:#fff;
- border-bottom:1px solid #ddd;
+ background:#000;
+ border-bottom:1px solid #444;
  padding:16px;
 }
+
 .logo{
  font-size:25px;
  font-weight:900;
- color:#263d69;
+ color:#ffd600;
 }
-.logo span{color:#e69b35}
+
+.logo span{color:#fff}
+
 .search{
  display:flex;
  gap:6px;
  margin-top:14px;
 }
-input,button,textarea{
- font:inherit;
-}
+
+input,button,textarea{font:inherit}
+
 .search input{
  flex:1;
  min-width:0;
  padding:12px;
- border:1px solid #ccc;
+ border:1px solid #777;
  border-radius:8px;
+ background:#171717;
+ color:#fff;
 }
+
+.search input::placeholder,
+textarea::placeholder{color:#aaa}
+
 button{
  cursor:pointer;
  border:0;
  border-radius:7px;
  padding:10px 14px;
- background:#294a7c;
- color:white;
+ background:#ffd600;
+ color:#000;
+ font-weight:bold;
 }
+
 nav{
  display:flex;
  overflow-x:auto;
  gap:8px;
  padding:12px;
- background:#fff;
- border-bottom:1px solid #ddd;
+ background:#000;
+ border-bottom:1px solid #444;
 }
+
 nav button{white-space:nowrap}
-nav button.active{background:#e69b35}
+nav button.active{
+ background:#fff;
+ color:#000;
+}
+
 main{
  max-width:1000px;
  margin:auto;
  padding:15px;
 }
+
 h2{
  font-size:19px;
- border-left:5px solid #e69b35;
+ border-left:5px solid #fff;
  padding-left:10px;
 }
+
 .hero{
- background:#263d69;
- color:white;
+ background:#ffd600;
+ color:#000;
  border-radius:12px;
  padding:24px 18px;
  margin-bottom:22px;
 }
+
 .hero h1{font-size:24px}
-.hero p{color:#e1e8f5}
+.hero p{color:#222}
+
 .section{
- background:white;
- border:1px solid #ddd;
+ background:#111;
+ border:1px solid #444;
  border-radius:10px;
  padding:15px;
  margin-bottom:18px;
 }
+
 .item{
  padding:13px 0;
- border-bottom:1px solid #eee;
+ border-bottom:1px solid #444;
 }
+
 .item:last-child{border:0}
-.item small{color:#777}
+.item small{color:#bbb}
+
 .tag{
  display:inline-block;
- background:#edf1f8;
- color:#294a7c;
+ background:#fff;
+ color:#000;
  padding:4px 8px;
  border-radius:5px;
  font-size:12px;
+ font-weight:bold;
 }
-.empty{color:#888;padding:15px 0}
+
+.empty{color:#aaa;padding:15px 0}
+
 footer{
  text-align:center;
- color:#888;
+ color:#aaa;
  padding:30px;
  font-size:12px;
 }
+
 textarea{
  width:100%;
  min-height:85px;
  padding:10px;
- border:1px solid #ccc;
+ border:1px solid #777;
  border-radius:8px;
  margin:8px 0;
+ background:#171717;
+ color:#fff;
 }
+
 .hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">GUGUGAGA <span>PORTAL</span></div>
+ <div class="logo">ググ虐<span>コミュ</span></div>
+
  <div class="search">
   <input id="search" placeholder="サイト内を検索...">
   <button onclick="searchPosts()">検索</button>
@@ -136,10 +171,11 @@ textarea{
 <main>
 
 <div id="home">
+
  <div class="hero">
-  <h1>GUGUGAGA PORTAL</h1>
-  <p>動画・画像・雑談。みんなで楽しむコミュニティ。</p>
-  <span class="tag">WELCOME TO OUR COMMUNITY</span>
+  <h1>ググ虐コミュ</h1>
+  <p>ググ虐を愛する人たちが集まるコミュニティ。</p>
+  <span class="tag">WELCOME TO GUGUGYAKU COMMUNITY</span>
  </div>
 
  <div class="section">
@@ -159,9 +195,10 @@ textarea{
 
  <div class="section">
   <h2>お知らせ</h2>
-  <p>GUGUGAGA PORTALへようこそ！</p>
+  <p>ググ虐コミュへようこそ！</p>
   <small>公式からのお知らせを掲載します。</small>
  </div>
+
 </div>
 
 <div id="videos" class="hidden">
@@ -184,8 +221,11 @@ textarea{
  <div class="section">
   <h2>雑談掲示板</h2>
   <p>自由に話題を投稿する場所です。</p>
+
   <textarea id="talkInput" placeholder="雑談を入力..."></textarea>
+
   <button onclick="addTalk()">投稿する（デモ）</button>
+
   <div id="talkList"></div>
  </div>
 </div>
@@ -193,46 +233,62 @@ textarea{
 <div id="news" class="hidden">
  <div class="section">
   <h2>お知らせ</h2>
-  <p>GUGUGAGA PORTALの開発を開始しました。</p>
+  <p>ググ虐コミュの開発を開始しました。</p>
  </div>
 </div>
 
 </main>
 
 <footer>
- GUGUGAGA PORTAL<br>
+ ググ虐コミュ<br>
  Community Website
 </footer>
 
 <script>
+
 function showPage(page,btn){
+
  document.querySelectorAll('main > div').forEach(el=>{
   el.classList.add('hidden');
  });
+
  document.getElementById(page).classList.remove('hidden');
+
  document.querySelectorAll('nav button').forEach(el=>{
   el.classList.remove('active');
  });
+
  btn.classList.add('active');
 }
 
 function addTalk(){
+
  const input=document.getElementById('talkInput');
  const value=input.value.trim();
+
  if(!value)return;
+
  const item=document.createElement('div');
+
  item.className='item';
  item.textContent=value;
+
  document.getElementById('talkList').prepend(item);
+
  input.value='';
 }
 
 function searchPosts(){
+
  const q=document.getElementById('search').value.trim().toLowerCase();
+
  document.querySelectorAll('.item').forEach(item=>{
+
   item.style.display=item.textContent.toLowerCase().includes(q)?'':'none';
+
  });
 }
+
 </script>
 
 </body>
