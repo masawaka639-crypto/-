@@ -42,22 +42,29 @@ a{color:#ffd600}
 
 <header>
  <div class="logo">ググ虐<span>コミュ</span></div>
+
  <div id="authBox" class="section" style="margin-top:14px">
   <h3>会員メニュー</h3>
+
   <div id="loggedOut">
-   <input id="email" type="email" placeholder="メールアドレス">
-   <input id="password" type="password" placeholder="パスワード（6文字以上）">
+   <input id="email" type="email" placeholder="メールアドレス" autocomplete="email">
+   <input id="password" type="password" placeholder="パスワード" autocomplete="current-password">
    <input id="newName" placeholder="会員名（新規登録時）">
+
    <div class="row">
-    <button onclick="signUp()">新規会員登録</button>
-    <button onclick="signIn()">ログイン</button>
+    <button id="signupButton" onclick="signUp()">新規会員登録</button>
+    <button id="loginButton" onclick="signIn()">ログイン</button>
    </div>
   </div>
+
   <div id="loggedIn" class="hidden">
    <p>ログイン中：<span id="userEmail" class="status"></span></p>
    <button onclick="signOut()">ログアウト</button>
   </div>
-  <p id="authMessage" class="status">ログインすると会員機能を利用できます。</p>
+
+  <p id="authMessage" class="status">
+   ログインすると会員機能を利用できます。
+  </p>
  </div>
 </header>
 
@@ -79,14 +86,17 @@ a{color:#ffd600}
   <p>ググ虐を愛する人たちが集まるコミュニティ。</p>
   <span class="tag">WELCOME TO GUGUGYAKU COMMUNITY</span>
  </div>
+
  <div class="section">
   <h2>最近の雑談</h2>
   <div id="homeTalk" class="muted">読み込み中...</div>
  </div>
+
  <div class="section">
   <h2>最新プロンプト</h2>
   <div id="homePrompt" class="muted">読み込み中...</div>
  </div>
+
  <div class="section">
   <h2>コミュニティについて</h2>
   <p>会員登録をして、投稿やコメント、フォローなどを楽しもう。</p>
@@ -102,6 +112,7 @@ a{color:#ffd600}
   <button onclick="createPost('talk')">雑談を投稿</button>
   <div id="talkMessage" class="status"></div>
  </div>
+
  <div class="section">
   <h2>投稿一覧</h2>
   <div id="talkList">読み込み中...</div>
@@ -111,12 +122,13 @@ a{color:#ffd600}
 <section id="prompt" class="hidden">
  <div class="section">
   <h2>ググガガ投稿プロンプト掲載板</h2>
-  <p class="muted">画像生成・動画生成などに使うプロンプトを共有する場所です。雑談掲示板とは別のページです。</p>
+  <p class="muted">画像生成・動画生成などに使うプロンプトを共有する場所です。</p>
   <input id="promptTitle" placeholder="プロンプトのタイトル">
   <textarea id="promptContent" placeholder="プロンプト本文を入力..."></textarea>
   <button onclick="createPost('prompt')">プロンプトを投稿</button>
   <div id="promptMessage" class="status"></div>
  </div>
+
  <div class="section">
   <h2>プロンプト一覧</h2>
   <div id="promptList">読み込み中...</div>
@@ -165,21 +177,56 @@ a{color:#ffd600}
 </section>
 
 </main>
-<footer>ググ虐コミュ<br>Community Website</footer>
+
+<footer>
+ ググ虐コミュ<br>
+ Community Website
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL="https://vahhuhahgnjwdtsedqsj.supabase.co";
-const SUPABASE_KEY="sb_publishable_7rMfjfOR5qrdPsXvK_GlQg_2pOLK8pj";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null;
-let profilesCache=[];
+<script>
+"use strict";
+
+/* Supabase接続設定 */
+const SUPABASE_URL = "https://vahhuhahgnjwdtsedqsj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7rMfjfOR5qrdPsXvK_GlQg_2pOLK8pj";
+
+/* 現在のGitHub Pages公開URL */
+const SITE_URL = "https://masawaka639-crypto.github.io/-/";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+let currentUser = null;
+let profilesCache = [];
+let authReady = false;
 
 function message(id,text){
  const el=document.getElementById(id);
  if(el)el.textContent=text;
 }
+
+function safeText(value){
+ return String(value??"");
+}
+
+function make(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined)el.textContent=safeText(text);
+ return el;
+}
+
 function requireLogin(){
  if(!currentUser){
   alert("この機能を利用するにはログインしてください。");
@@ -187,349 +234,708 @@ function requireLogin(){
  }
  return true;
 }
-function safeText(value){
- return String(value??"");
+
+/* ログイン表示を更新 */
+function updateAuthUI(){
+ const loggedOut=document.getElementById("loggedOut");
+ const loggedIn=document.getElementById("loggedIn");
+
+ loggedOut.classList.toggle("hidden",!!currentUser);
+ loggedIn.classList.toggle("hidden",!currentUser);
+
+ document.getElementById("userEmail").textContent=
+  currentUser?.email||"";
 }
-function make(tag,className,text){
- const el=document.createElement(tag);
- if(className)el.className=className;
- if(text!==undefined)el.textContent=safeText(text);
- return el;
+
+/* ログイン状態を取得 */
+async function refreshUser(){
+ const {data,error}=await db.auth.getUser();
+
+ if(error){
+  console.error("ユーザー取得エラー",error);
+  return;
+ }
+
+ currentUser=data.user||null;
+ updateAuthUI();
+
+ if(currentUser){
+  await loadProfile();
+ }
 }
+
+/* 新規会員登録 */
+async function signUp(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const name=document.getElementById("newName").value.trim()||"名無し";
+
+ if(!email||password.length<6){
+  message("authMessage","メールアドレスと6文字以上のパスワードを入力してください。");
+  return;
+ }
+
+ const button=document.getElementById("signupButton");
+ button.disabled=true;
+ message("authMessage","登録中...");
+
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{display_name:name},
+    emailRedirectTo:SITE_URL
+   }
+  });
+
+  if(error){
+   message("authMessage","登録エラー："+error.message);
+   return;
+  }
+
+  if(data.session){
+   currentUser=data.session.user;
+   updateAuthUI();
+   message("authMessage","登録しました。ログイン状態になりました！");
+   await loadProfile();
+  }else{
+   message(
+    "authMessage",
+    "確認メールを送信しました。メール内のリンクを開いてください。確認後、このサイトに戻ってログインできます。"
+   );
+  }
+ }catch(error){
+  message("authMessage","エラー："+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* ログイン */
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(!email||!password){
+  message("authMessage","メールアドレスとパスワードを入力してください。");
+  return;
+ }
+
+ const button=document.getElementById("loginButton");
+ button.disabled=true;
+ message("authMessage","ログイン中...");
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error){
+   message("authMessage","ログインエラー："+error.message);
+   return;
+  }
+
+  currentUser=data.user||data.session?.user||null;
+  updateAuthUI();
+
+  message("authMessage","ログインしました！");
+  await loadProfile();
+
+ }catch(error){
+  message("authMessage","ログインエラー："+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* ログアウト */
+async function signOut(){
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  message("authMessage","ログアウトエラー："+error.message);
+  return;
+ }
+
+ currentUser=null;
+ updateAuthUI();
+ message("authMessage","ログアウトしました。");
+}
+
+/* ページ切り替え */
 function showPage(page,btn){
- document.querySelectorAll("main > section").forEach(x=>x.classList.add("hidden"));
+ document.querySelectorAll("main > section").forEach(x=>{
+  x.classList.add("hidden");
+ });
+
  document.getElementById(page).classList.remove("hidden");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+
+ document.querySelectorAll("nav button").forEach(x=>{
+  x.classList.remove("active");
+ });
+
  if(btn)btn.classList.add("active");
+
  if(page==="talk")loadPosts("talk","talkList");
  if(page==="prompt")loadPosts("prompt","promptList");
  if(page==="members")loadMembers();
  if(page==="profile")loadProfile();
  if(page==="home")loadHome();
 }
-function navTo(page){
- const btn=document.querySelector('nav button[data-page="'+page+'"]');
- showPage(page,btn);
-}
 
-async function signUp(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const name=document.getElementById("newName").value.trim()||"名無し";
- if(!email||password.length<6){message("authMessage","メールアドレスと6文字以上のパスワードを入力してください。");return}
- message("authMessage","登録中...");
- const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{
-   data:{display_name:name},
-   emailRedirectTo:"https://masawaka639-crypto.github.io/"
-  }
- });
- if(error){message("authMessage","登録エラー："+error.message);return}
- if(data.session){
-  message("authMessage","登録しました！");
-  await refreshUser();
- }else{
-  message("authMessage","確認メールを送りました。メール内のリンクを開いてください。");
- }
-}
-async function signIn(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){message("authMessage","メールアドレスとパスワードを入力してください。");return}
- message("authMessage","ログイン中...");
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){message("authMessage","ログインエラー："+error.message);return}
- message("authMessage","ログインしました。");
- await refreshUser();
-}
-async function signOut(){
- const {error}=await db.auth.signOut();
- if(error){message("authMessage",error.message);return}
- message("authMessage","ログアウトしました。");
- await refreshUser();
-}
-async function refreshUser(){
- const {data}=await db.auth.getUser();
- currentUser=data.user||null;
- document.getElementById("loggedOut").classList.toggle("hidden",!!currentUser);
- document.getElementById("loggedIn").classList.toggle("hidden",!currentUser);
- document.getElementById("userEmail").textContent=currentUser?.email||"";
- if(currentUser)await loadProfile();
-}
-
+/* プロフィール情報の取得 */
 async function getProfileMap(ids){
  const unique=[...new Set(ids.filter(Boolean))];
  if(!unique.length)return {};
- const {data}=await db.from("profiles").select("id,display_name,username").in("id",unique);
+
+ const {data,error}=await db.from("profiles")
+  .select("id,display_name,username")
+  .in("id",unique);
+
+ if(error){
+  console.error(error);
+  return {};
+ }
+
  const map={};
  (data||[]).forEach(p=>map[p.id]=p);
  return map;
 }
 
+/* 投稿作成 */
 async function createPost(type){
  if(!requireLogin())return;
+
  const isTalk=type==="talk";
  const title=document.getElementById(isTalk?"talkTitle":"promptTitle").value.trim();
  const content=document.getElementById(isTalk?"talkContent":"promptContent").value.trim();
  const msgId=isTalk?"talkMessage":"promptMessage";
- if(!content){message(msgId,"本文を入力してください。");return}
- if(content.length>10000){message(msgId,"本文は10,000文字以内にしてください。");return}
+
+ if(!content){
+  message(msgId,"本文を入力してください。");
+  return;
+ }
+
+ if(content.length>10000){
+  message(msgId,"本文は10,000文字以内にしてください。");
+  return;
+ }
+
  message(msgId,"投稿中...");
+
  const {error}=await db.from("posts").insert({
   author_id:currentUser.id,
   post_type:type,
-  title:title,
-  content:content
+  title,
+  content
  });
- if(error){message(msgId,"投稿エラー："+error.message);return}
+
+ if(error){
+  message(msgId,"投稿エラー："+error.message);
+  return;
+ }
+
  document.getElementById(isTalk?"talkTitle":"promptTitle").value="";
  document.getElementById(isTalk?"talkContent":"promptContent").value="";
+
  message(msgId,"投稿しました！");
+
  await loadPosts(type,isTalk?"talkList":"promptList");
  await loadHome();
 }
 
+/* 投稿一覧 */
 async function loadPosts(type,targetId){
  const target=document.getElementById(targetId);
  if(!target)return;
+
  target.replaceChildren(make("p","muted","読み込み中..."));
+
  const {data,error}=await db.from("posts")
   .select("id,author_id,title,content,created_at")
-  .eq("post_type",type).eq("is_public",true)
-  .order("created_at",{ascending:false}).limit(50);
+  .eq("post_type",type)
+  .eq("is_public",true)
+  .order("created_at",{ascending:false})
+  .limit(50);
+
  target.replaceChildren();
- if(error){target.textContent="読み込みエラー："+error.message;return}
- if(!data?.length){target.textContent="まだ投稿はありません。";return}
+
+ if(error){
+  target.textContent="読み込みエラー："+error.message;
+  return;
+ }
+
+ if(!data?.length){
+  target.textContent="まだ投稿はありません。";
+  return;
+ }
+
  const map=await getProfileMap(data.map(p=>p.author_id));
+
  for(const post of data){
   target.appendChild(await renderPost(post,map[post.author_id]));
  }
 }
 
+/* 投稿表示 */
 async function renderPost(post,author){
  const box=make("div","item");
- const heading=make("strong","",post.title||"（タイトルなし）");
- box.appendChild(heading);
- const by=make("p","muted","投稿者："+(author?.display_name||"名無し")+
-  (author?.username?" @"+author.username:""));
- box.appendChild(by);
+
+ box.appendChild(make("strong","",post.title||"（タイトルなし）"));
+
+ box.appendChild(make(
+  "p","muted",
+  "投稿者："+(author?.display_name||"名無し")+
+  (author?.username?" @"+author.username:"")
+ ));
+
  box.appendChild(make("div","post-content",post.content));
- box.appendChild(make("small","",new Date(post.created_at).toLocaleString("ja-JP")));
+
+ box.appendChild(make(
+  "small","",
+  new Date(post.created_at).toLocaleString("ja-JP")
+ ));
+
  const actions=make("div","row");
+
  const likeButton=make("button","","♡ いいね");
  const likeCount=make("span","muted","読み込み中");
+
  likeButton.onclick=()=>toggleLike(post.id,likeButton,likeCount);
+
  actions.append(likeButton,likeCount);
  box.appendChild(actions);
- const {count}=await db.from("likes").select("*",{count:"exact",head:true}).eq("post_id",post.id);
+
+ const {count}=await db.from("likes")
+  .select("*",{count:"exact",head:true})
+  .eq("post_id",post.id);
+
  likeCount.textContent=(count||0)+" いいね";
+
  if(currentUser){
-  const {data:mine}=await db.from("likes").select("post_id").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle();
+  const {data:mine}=await db.from("likes")
+   .select("post_id")
+   .eq("post_id",post.id)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
   likeButton.textContent=mine?"♥ いいね済み":"♡ いいね";
  }
+
  const commentArea=make("div");
  const commentList=make("div","muted","コメントを読み込み中...");
+
  const commentInput=make("textarea");
  commentInput.placeholder="コメントを書く...";
+
  const commentButton=make("button","","コメントする");
+
  commentButton.onclick=async()=>{
   if(!requireLogin())return;
+
   const value=commentInput.value.trim();
   if(!value)return;
+
   const {error}=await db.from("comments").insert({
-   post_id:post.id,author_id:currentUser.id,content:value
+   post_id:post.id,
+   author_id:currentUser.id,
+   content:value
   });
-  if(error){alert("コメントエラー："+error.message);return}
+
+  if(error){
+   alert("コメントエラー："+error.message);
+   return;
+  }
+
   commentInput.value="";
   await loadComments(post.id,commentList);
  };
+
  commentArea.append(commentList,commentInput,commentButton);
  box.appendChild(commentArea);
+
  await loadComments(post.id,commentList);
+
  const reportButton=make("button","","投稿を通報");
  reportButton.onclick=()=>reportPost(post.id);
+
  box.appendChild(reportButton);
+
  return box;
 }
 
+/* いいね */
 async function toggleLike(postId,button,countEl){
  if(!requireLogin())return;
+
  const {data:existing,error:readError}=await db.from("likes")
-  .select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
- if(readError){alert(readError.message);return}
+  .select("post_id")
+  .eq("post_id",postId)
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(readError){
+  alert(readError.message);
+  return;
+ }
+
  if(existing){
-  const {error}=await db.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id);
-  if(error){alert(error.message);return}
+  const {error}=await db.from("likes")
+   .delete()
+   .eq("post_id",postId)
+   .eq("user_id",currentUser.id);
+
+  if(error){alert(error.message);return;}
   button.textContent="♡ いいね";
+
  }else{
-  const {error}=await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
-  if(error){alert(error.message);return}
+  const {error}=await db.from("likes").insert({
+   post_id:postId,
+   user_id:currentUser.id
+  });
+
+  if(error){alert(error.message);return;}
   button.textContent="♥ いいね済み";
  }
- const {count}=await db.from("likes").select("*",{count:"exact",head:true}).eq("post_id",postId);
+
+ const {count}=await db.from("likes")
+  .select("*",{count:"exact",head:true})
+  .eq("post_id",postId);
+
  countEl.textContent=(count||0)+" いいね";
 }
 
+/* コメント */
 async function loadComments(postId,target){
- const {data,error}=await db.from("comments").select("id,author_id,content,created_at")
-  .eq("post_id",postId).order("created_at",{ascending:true}).limit(50);
+ const {data,error}=await db.from("comments")
+  .select("id,author_id,content,created_at")
+  .eq("post_id",postId)
+  .order("created_at",{ascending:true})
+  .limit(50);
+
  target.replaceChildren();
- if(error){target.textContent="コメントを読み込めませんでした。";return}
- if(!data?.length){target.textContent="コメントはまだありません。";return}
+
+ if(error){
+  target.textContent="コメントを読み込めませんでした。";
+  return;
+ }
+
+ if(!data?.length){
+  target.textContent="コメントはまだありません。";
+  return;
+ }
+
  const map=await getProfileMap(data.map(c=>c.author_id));
+
  data.forEach(c=>{
-  const line=make("p","item",(map[c.author_id]?.display_name||"名無し")+"："+c.content);
-  line.appendChild(make("small","", "  "+new Date(c.created_at).toLocaleString("ja-JP")));
+  const line=make(
+   "p","item",
+   (map[c.author_id]?.display_name||"名無し")+"："+c.content
+  );
+
+  line.appendChild(make(
+   "small","",
+   " "+new Date(c.created_at).toLocaleString("ja-JP")
+  ));
+
   target.appendChild(line);
  });
 }
 
+/* 会員一覧 */
 async function loadMembers(){
  const target=document.getElementById("memberList");
  target.textContent="読み込み中...";
+
  const {data,error}=await db.from("profiles")
   .select("id,display_name,username,bio,created_at")
-  .order("created_at",{ascending:false}).limit(100);
+  .order("created_at",{ascending:false})
+  .limit(100);
+
  target.replaceChildren();
- if(error){target.textContent="会員一覧エラー："+error.message;return}
+
+ if(error){
+  target.textContent="会員一覧エラー："+error.message;
+  return;
+ }
+
  profilesCache=data||[];
  renderMembers(profilesCache);
 }
+
 function filterMembers(){
  const q=document.getElementById("memberSearch").value.toLowerCase();
+
  renderMembers(profilesCache.filter(p=>
   (p.display_name||"").toLowerCase().includes(q)||
   (p.username||"").toLowerCase().includes(q)
  ));
 }
+
 async function renderMembers(list){
  const target=document.getElementById("memberList");
  target.replaceChildren();
- if(!list.length){target.textContent="会員が見つかりません。";return}
- for(const p of list){
-  if(p.id===currentUser?.id)continue;
+
+ const visible=list.filter(p=>p.id!==currentUser?.id);
+
+ if(!visible.length){
+  target.textContent="会員が見つかりません。";
+  return;
+ }
+
+ for(const p of visible){
   const box=make("div","item");
+
   box.appendChild(make("strong","",p.display_name||"名無し"));
   box.appendChild(make("p","muted",p.username?"@"+p.username:"ユーザー名未設定"));
   box.appendChild(make("p","",p.bio||"自己紹介はありません。"));
+
   if(currentUser){
-   const {data:existing}=await db.from("follows").select("following_id")
-    .eq("follower_id",currentUser.id).eq("following_id",p.id).maybeSingle();
+   const {data:existing}=await db.from("follows")
+    .select("following_id")
+    .eq("follower_id",currentUser.id)
+    .eq("following_id",p.id)
+    .maybeSingle();
+
    const b=make("button","",existing?"フォロー解除":"フォロー");
    b.onclick=()=>toggleFollow(p.id,b);
+
    box.appendChild(b);
   }else{
    box.appendChild(make("small","muted","フォローにはログインが必要です。"));
   }
+
   const report=make("button","","会員を通報");
   report.onclick=()=>reportUser(p.id);
+
   box.appendChild(report);
   target.appendChild(box);
  }
 }
+
+/* フォロー */
 async function toggleFollow(id,button){
  if(!requireLogin())return;
- const {data:existing}=await db.from("follows").select("following_id")
-  .eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
- let error;
- if(existing){
-  ({error}=await db.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",id));
- }else{
-  ({error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:id}));
+
+ const {data:existing,error:readError}=await db.from("follows")
+  .select("following_id")
+  .eq("follower_id",currentUser.id)
+  .eq("following_id",id)
+  .maybeSingle();
+
+ if(readError){
+  alert(readError.message);
+  return;
  }
- if(error){alert("フォロー操作エラー："+error.message);return}
+
+ let error;
+
+ if(existing){
+  ({error}=await db.from("follows")
+   .delete()
+   .eq("follower_id",currentUser.id)
+   .eq("following_id",id));
+ }else{
+  ({error}=await db.from("follows").insert({
+   follower_id:currentUser.id,
+   following_id:id
+  }));
+ }
+
+ if(error){
+  alert("フォロー操作エラー："+error.message);
+  return;
+ }
+
  button.textContent=existing?"フォロー":"フォロー解除";
 }
 
+/* 自分のプロフィール */
 async function loadProfile(){
  if(!currentUser){
   message("profileMessage","ログインしてください。");
   return;
  }
- const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
- if(error){message("profileMessage",error.message);return}
+
+ const {data,error}=await db.from("profiles")
+  .select("*")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  message("profileMessage","プロフィール取得エラー："+error.message);
+  return;
+ }
+
  if(data){
   document.getElementById("profileName").value=data.display_name||"";
   document.getElementById("profileUsername").value=data.username||"";
   document.getElementById("profileBio").value=data.bio||"";
  }
- const [{count:followers},{count:following},{count:posts}] = await Promise.all([
-  db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id),
-  db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id),
-  db.from("posts").select("*",{count:"exact",head:true}).eq("author_id",currentUser.id)
+
+ const [{count:followers},{count:following},{count:posts}]=await Promise.all([
+  db.from("follows").select("*",{count:"exact",head:true})
+   .eq("following_id",currentUser.id),
+
+  db.from("follows").select("*",{count:"exact",head:true})
+   .eq("follower_id",currentUser.id),
+
+  db.from("posts").select("*",{count:"exact",head:true})
+   .eq("author_id",currentUser.id)
  ]);
+
  document.getElementById("myStats").textContent=
-  "フォロワー："+(followers||0)+"人 ／ フォロー中："+(following||0)+"人 ／ 投稿："+(posts||0)+"件";
+  "フォロワー："+(followers||0)+"人 ／ "+
+  "フォロー中："+(following||0)+"人 ／ "+
+  "投稿："+(posts||0)+"件";
 }
+
+/* プロフィール保存 */
 async function saveProfile(){
  if(!requireLogin())return;
+
  const display_name=document.getElementById("profileName").value.trim();
  const username=document.getElementById("profileUsername").value.trim();
  const bio=document.getElementById("profileBio").value.trim();
- if(!display_name){message("profileMessage","表示名を入力してください。");return}
- if(username&&!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-  message("profileMessage","ユーザー名は半角英数字と_の3〜20文字にしてください。");return
+
+ if(!display_name){
+  message("profileMessage","表示名を入力してください。");
+  return;
  }
- const {error}=await db.from("profiles").update({display_name,username:username||null,bio}).eq("id",currentUser.id);
- if(error){message("profileMessage","保存エラー："+error.message);return}
+
+ if(username&&!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
+  message("profileMessage","ユーザー名は半角英数字と_の3〜20文字にしてください。");
+  return;
+ }
+
+ const {error}=await db.from("profiles")
+  .update({display_name,username:username||null,bio})
+  .eq("id",currentUser.id);
+
+ if(error){
+  message("profileMessage","保存エラー："+error.message);
+  return;
+ }
+
  message("profileMessage","プロフィールを保存しました！");
 }
 
+/* 投稿通報 */
 async function reportPost(postId){
  if(!requireLogin())return;
+
  const reason=prompt("通報理由を入力してください。");
  if(!reason?.trim())return;
+
  const details=prompt("詳しい説明（任意）")||"";
+
  const {error}=await db.from("reports").insert({
-  reporter_id:currentUser.id,target_post_id:postId,reason:reason.trim(),details
+  reporter_id:currentUser.id,
+  target_post_id:postId,
+  reason:reason.trim(),
+  details
  });
+
  alert(error?"通報エラー："+error.message:"通報を受け付けました。");
 }
+
+/* 会員通報 */
 async function reportUser(userId){
  if(!requireLogin())return;
+
  const reason=prompt("通報理由を入力してください。");
  if(!reason?.trim())return;
+
  const details=prompt("詳しい説明（任意）")||"";
+
  const {error}=await db.from("reports").insert({
-  reporter_id:currentUser.id,target_user_id:userId,reason:reason.trim(),details
+  reporter_id:currentUser.id,
+  target_user_id:userId,
+  reason:reason.trim(),
+  details
  });
+
  alert(error?"通報エラー："+error.message:"通報を受け付けました。");
 }
+
+/* お問い合わせ */
 async function sendInquiry(){
  if(!requireLogin())return;
+
  const subject=document.getElementById("contactSubject").value.trim();
  const content=document.getElementById("contactMessage").value.trim();
- if(!subject||!content){message("contactStatus","件名と内容を入力してください。");return}
+
+ if(!subject||!content){
+  message("contactStatus","件名と内容を入力してください。");
+  return;
+ }
+
  const {error}=await db.from("inquiries").insert({
-  user_id:currentUser.id,subject,message:content
+  user_id:currentUser.id,
+  subject,
+  message:content
  });
- if(error){message("contactStatus","送信エラー："+error.message);return}
+
+ if(error){
+  message("contactStatus","送信エラー："+error.message);
+  return;
+ }
+
  document.getElementById("contactSubject").value="";
  document.getElementById("contactMessage").value="";
+
  message("contactStatus","お問い合わせを送信しました。");
 }
 
+/* ホーム */
 async function loadHome(){
  await loadPosts("talk","homeTalk");
  await loadPosts("prompt","homePrompt");
 }
 
+/* 認証状態の変化を監視 */
 db.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
- document.getElementById("loggedOut").classList.toggle("hidden",!!currentUser);
- document.getElementById("loggedIn").classList.toggle("hidden",!currentUser);
- document.getElementById("userEmail").textContent=currentUser?.email||"";
+ updateAuthUI();
+
+ if(event==="SIGNED_IN"){
+  message("authMessage","ログインしました！");
+ }
+
+ if(event==="SIGNED_OUT"){
+  message("authMessage","ログアウトしました。");
+ }
 });
 
-(async()=>{
- const {data}=await db.auth.getSession();
- currentUser=data.session?.user||null;
- document.getElementById("loggedOut").classList.toggle("hidden",!!currentUser);
- document.getElementById("loggedIn").classList.toggle("hidden",!currentUser);
- document.getElementById("userEmail").textContent=currentUser?.email||"";
- await loadHome();
+/* 初期化 */
+(async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+   message("authMessage","認証状態の取得エラー："+error.message);
+   return;
+  }
+
+  currentUser=data.session?.user||null;
+  authReady=true;
+
+  updateAuthUI();
+
+  if(currentUser){
+   await loadProfile();
+   message("authMessage","ログイン状態を復元しました。");
+  }
+
+  await loadHome();
+
+ }catch(error){
+  message("authMessage","初期化エラー："+error.message);
+ }
 })();
 </script>
+
 </body>
 </html>
