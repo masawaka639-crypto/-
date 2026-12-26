@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ja">
 <head>
@@ -7,45 +6,92 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="ググガガ好きのコミュニティ">
 <title>ググ虐コミュ</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
- --bg:#000;--panel:#111;--panel2:#181818;
- --line:#333;--yellow:#ffd600;--white:#fff;
- --muted:#aaa;--red:#ff6868;
+ --bg:#000;
+ --panel:#111;
+ --panel2:#181818;
+ --line:#333;
+ --yellow:#ffd600;
+ --white:#fff;
+ --muted:#aaa;
+ --red:#ff6868;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:var(--bg);color:var(--white);
+ margin:0;
+ background:var(--bg);
+ color:var(--white);
  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif
 }
 header{
- position:sticky;top:0;z-index:5;background:#000;
- border-bottom:1px solid var(--line);padding:12px 14px
+ position:sticky;
+ top:0;
+ z-index:5;
+ background:#000;
+ border-bottom:1px solid var(--line);
+ padding:12px 14px
 }
-.brand{font-size:22px;font-weight:900;color:var(--yellow)}
+.brand{
+ font-size:22px;
+ font-weight:900;
+ color:var(--yellow)
+}
 .sub{font-size:11px;color:#aaa}
-nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0 0}
+nav{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding:10px 0 0
+}
 button,.btn{
- background:var(--yellow);color:#000;border:0;border-radius:8px;
- padding:10px 13px;font-weight:800;cursor:pointer
+ background:var(--yellow);
+ color:#000;
+ border:0;
+ border-radius:8px;
+ padding:10px 13px;
+ font-weight:800;
+ cursor:pointer
 }
 button:disabled{opacity:.5;cursor:not-allowed}
 nav button{
- white-space:nowrap;padding:8px 11px;background:#222;color:#fff;
+ white-space:nowrap;
+ padding:8px 11px;
+ background:#222;
+ color:#fff;
  border:1px solid #444
 }
-nav button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+nav button.active{
+ background:var(--yellow);
+ color:#000;
+ border-color:var(--yellow)
+}
 main{max-width:900px;margin:auto;padding:14px}
 .panel,.post,.card{
- background:var(--panel);border:1px solid var(--line);
- border-radius:12px;padding:14px;margin:12px 0
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:14px;
+ margin:12px 0
 }
-h2{font-size:19px;margin:5px 0 12px;color:var(--yellow)}
+h2{
+ font-size:19px;
+ margin:5px 0 12px;
+ color:var(--yellow)
+}
 h3{font-size:16px;margin:0 0 8px}
 input,textarea,select{
- width:100%;background:#080808;color:#fff;border:1px solid #555;
- border-radius:8px;padding:11px;margin:5px 0 10px;font:inherit
+ width:100%;
+ background:#080808;
+ color:#fff;
+ border:1px solid #555;
+ border-radius:8px;
+ padding:11px;
+ margin:5px 0 10px;
+ font:inherit
 }
 textarea{min-height:90px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -53,44 +99,99 @@ textarea{min-height:90px;resize:vertical}
 .small{font-size:12px;color:var(--muted)}
 .muted{color:var(--muted)}
 .hidden{display:none!important}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin-top:10px
+}
 .actions button{font-size:12px;padding:8px 10px}
-.secondary{background:#292929;color:#fff;border:1px solid #555}
+.secondary{
+ background:#292929;
+ color:#fff;
+ border:1px solid #555
+}
 .danger{background:#8d2020;color:#fff}
-.post-title{font-size:18px;font-weight:800;margin:6px 0}
-.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.post-title{
+ font-size:18px;
+ font-weight:800;
+ margin:6px 0
+}
+.content{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.65
+}
 .media{
- max-width:100%;max-height:480px;display:block;
- margin:10px auto;border-radius:8px
+ max-width:100%;
+ max-height:480px;
+ display:block;
+ margin:10px auto;
+ border-radius:8px
 }
 .pill{
- display:inline-block;background:#252525;color:var(--yellow);
- border:1px solid #444;border-radius:30px;padding:3px 8px;font-size:11px
+ display:inline-block;
+ background:#252525;
+ color:var(--yellow);
+ border:1px solid #444;
+ border-radius:30px;
+ padding:3px 8px;
+ font-size:11px
 }
 a{color:var(--yellow)}
-.comment{border-top:1px solid #333;margin-top:10px;padding-top:10px}
-.notice{
- padding:10px;background:#211d00;border:1px solid #655500;
- border-radius:8px;color:#ffe76a;margin:8px 0
+.comment{
+ border-top:1px solid #333;
+ margin-top:10px;
+ padding-top:10px
 }
-.empty{color:#888;text-align:center;padding:25px}
-.profileline{display:flex;align-items:center;gap:12px}
+.notice{
+ padding:10px;
+ background:#211d00;
+ border:1px solid #655500;
+ border-radius:8px;
+ color:#ffe76a;
+ margin:8px 0
+}
+.empty{
+ color:#888;
+ text-align:center;
+ padding:25px
+}
+.profileline{
+ display:flex;
+ align-items:center;
+ gap:12px
+}
 .avatar{
- width:48px;height:48px;border-radius:50%;
- object-fit:cover;background:#333
+ width:48px;
+ height:48px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#333
 }
 .tabs{display:flex;gap:7px;flex-wrap:wrap}
 .tabs button{background:#222;color:#fff}
 .tabs button.active{background:var(--yellow);color:#000}
-footer{text-align:center;color:#777;padding:30px;font-size:12px}
-hr{border:0;border-top:1px solid #333;margin:14px 0}
+footer{
+ text-align:center;
+ color:#777;
+ padding:30px;
+ font-size:12px
+}
+hr{
+ border:0;
+ border-top:1px solid #333;
+ margin:14px 0
+}
 </style>
 </head>
 
 <body>
+
 <header>
  <div class="brand">ググ虐コミュ</div>
  <div class="sub">ググガガ好きのコミュニティ</div>
+
  <nav id="nav">
   <button data-page="home" class="active">ホーム</button>
   <button data-page="talk">掲示板</button>
@@ -109,18 +210,22 @@ hr{border:0;border-top:1px solid #333;margin:14px 0}
 
 <section id="auth" class="panel">
  <h2>会員ログイン・登録</h2>
+
  <div id="authState" class="small">
   ログインしていません。閲覧はログイン不要です。
  </div>
+
  <div id="authForms">
   <input id="email" type="email" placeholder="メールアドレス">
   <input id="password" type="password" placeholder="パスワード">
+
   <div class="row">
    <button id="loginBtn">ログイン</button>
    <button id="signupBtn" class="secondary">新規登録</button>
    <button id="resetBtn" class="secondary">パスワード再設定</button>
   </div>
  </div>
+
  <button id="logoutBtn" class="secondary hidden">ログアウト</button>
  <div id="authMsg" class="small"></div>
 </section>
@@ -130,7 +235,9 @@ hr{border:0;border-top:1px solid #333;margin:14px 0}
   <h2>ググ虐コミュへようこそ</h2>
   <p>動画・画像・掲示板・生成プロンプトを共有できます。</p>
   <p class="small">投稿やコメントなどの操作には会員ログインが必要です。</p>
+
   <input id="searchBox" placeholder="投稿を検索">
+
   <div class="row">
    <select id="searchType">
     <option value="all">すべて</option>
@@ -142,10 +249,12 @@ hr{border:0;border-top:1px solid #333;margin:14px 0}
    <button id="searchBtn">検索</button>
   </div>
  </div>
+
  <div class="panel">
   <h2>新着投稿</h2>
   <div id="homePosts"></div>
  </div>
+
  <div class="panel">
   <h2>お知らせ</h2>
   <div id="homeNews"></div>
@@ -196,6 +305,7 @@ hr{border:0;border-top:1px solid #333;margin:14px 0}
   <h2>マイページ</h2>
   <div id="myProfile"></div>
  </div>
+
  <div class="panel">
   <h2>保存した投稿・コメント</h2>
   <div id="savedList"></div>
@@ -223,10 +333,13 @@ hr{border:0;border-top:1px solid #333;margin:14px 0}
  <div class="panel">
   <h2>管理パネル</h2>
   <div id="adminStatus" class="small"></div>
+
   <h3>通報一覧</h3>
   <div id="adminReports"></div>
+
   <h3>お問い合わせ一覧</h3>
   <div id="adminInquiries"></div>
+
   <p class="small">
    現在は閲覧機能のみです。管理操作は別途権限設定が必要です。
   </p>
@@ -249,7 +362,10 @@ const SUPABASE_URL='https://vahhuhahgnjwdtsedqsj.supabase.co';
 const SUPABASE_KEY='sb_publishable_7rMfjfOR5qrdPsXvK_GlQg_2pOLK8pj';
 const SITE_URL='https://masawaka639-crypto.github.io/-/';
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
 let user=null;
 let profile=null;
@@ -257,6 +373,7 @@ let isAdmin=false;
 let currentPage='home';
 let postCache=[];
 let homeRenderVersion=0;
+
 const $=id=>document.getElementById(id);
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
@@ -287,9 +404,10 @@ const typeNames={
 };
 
 function friendlyError(error){
+
  const m=error?.message||'';
 
- if(m.includes('この種類の投稿は本日すでに投稿済み')){
+ if(m.includes('この種類の投稿は本日すでに投稿')){
   return 'この種類の投稿は本日すでに投稿しています。明日また投稿できます。';
  }
 
@@ -309,6 +427,7 @@ function friendlyError(error){
 ================================== */
 
 function page(name){
+
  currentPage=name;
 
  document.querySelectorAll('.page').forEach(x=>{
@@ -336,6 +455,7 @@ document.querySelectorAll('nav button[data-page]').forEach(b=>{
 ================================== */
 
 async function refreshAuth(){
+
  const {data:{session},error:sessionError}=await db.auth.getSession();
 
  if(sessionError){
@@ -348,6 +468,7 @@ async function refreshAuth(){
  $('logoutBtn').classList.toggle('hidden',!user);
 
  if(user){
+
   const {data}=await db.from('profiles')
    .select('*')
    .eq('id',user.id)
@@ -359,11 +480,13 @@ async function refreshAuth(){
    'ログイン中：'+(profile?.display_name||user.email||'会員');
 
   const {data:a,error}=await db.rpc('is_admin');
+
   isAdmin=!error&&a===true;
 
   $('adminNav').classList.toggle('hidden',!isAdmin);
 
  }else{
+
   profile=null;
   isAdmin=false;
 
@@ -374,10 +497,12 @@ async function refreshAuth(){
  }
 
  renderForms();
+
  await loadHome();
 }
 
 $('loginBtn').onclick=async()=>{
+
  const email=$('email').value.trim();
  const password=$('password').value;
 
@@ -386,7 +511,10 @@ $('loginBtn').onclick=async()=>{
   return;
  }
 
- const {error}=await db.auth.signInWithPassword({email,password});
+ const {error}=await db.auth.signInWithPassword({
+  email,
+  password
+ });
 
  msg('authMsg',error?friendlyError(error):'ログインしました。');
 
@@ -394,6 +522,7 @@ $('loginBtn').onclick=async()=>{
 };
 
 $('signupBtn').onclick=async()=>{
+
  const email=$('email').value.trim();
  const password=$('password').value;
 
@@ -405,7 +534,9 @@ $('signupBtn').onclick=async()=>{
  const {data,error}=await db.auth.signUp({
   email,
   password,
-  options:{emailRedirectTo:SITE_URL}
+  options:{
+   emailRedirectTo:SITE_URL
+  }
  });
 
  msg(
@@ -421,6 +552,7 @@ $('signupBtn').onclick=async()=>{
 };
 
 $('resetBtn').onclick=async()=>{
+
  const email=$('email').value.trim();
 
  if(!email){
@@ -434,11 +566,14 @@ $('resetBtn').onclick=async()=>{
 
  msg(
   'authMsg',
-  error?friendlyError(error):'再設定メールを送信しました。メールを確認してください。'
+  error
+   ?friendlyError(error)
+   :'再設定メールを送信しました。メールを確認してください。'
  );
 };
 
 $('logoutBtn').onclick=async()=>{
+
  await db.auth.signOut();
  await refreshAuth();
 };
@@ -459,9 +594,16 @@ function renderForms(){
 
   $('form-'+type).innerHTML=`
    <h3>新しく投稿</h3>
+
    <input id="title-${type}" maxlength="160" placeholder="タイトル">
+
    <textarea id="content-${type}" maxlength="20000"
-    placeholder="${type==='prompt'?'説明・生成プロンプト':type==='talk'?'本文':'説明'}"></textarea>
+    placeholder="${type==='prompt'
+     ?'説明・生成プロンプト'
+     :type==='talk'
+      ?'本文'
+      :'説明'}"></textarea>
+
    ${media?`
     <label class="small">ファイル（最大50MB）</label>
     <input id="file-${type}" type="file"
@@ -469,6 +611,7 @@ function renderForms(){
       ?'image/jpeg,image/png,image/webp,image/gif'
       :'video/mp4,video/webm,video/quicktime'}">
    `:''}
+
    <button id="submit-${type}">投稿する</button>
    <div id="msg-${type}" class="small"></div>
   `;
@@ -478,7 +621,7 @@ function renderForms(){
 }
 
 /* ==================================
-   投稿
+   投稿作成
 ================================== */
 
 async function createPost(type){
@@ -527,6 +670,7 @@ async function createPost(type){
    }
 
    const ext=(f.name.split('.').pop()||'bin').toLowerCase();
+
    const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
 
    const {error:upErr}=await db.storage
@@ -587,7 +731,6 @@ async function createPost(type){
 
   button.disabled=false;
   button.textContent='投稿する';
-
  }
 }
 
@@ -596,6 +739,7 @@ async function createPost(type){
 ================================== */
 
 async function signed(path){
+
  if(!path)return null;
 
  const {data,error}=await db.storage
@@ -610,6 +754,7 @@ async function signed(path){
 ================================== */
 
 async function authorName(id){
+
  const {data}=await db.from('profiles')
   .select('id,username,display_name')
   .eq('id',id)
@@ -639,6 +784,7 @@ async function renderPost(p){
  if(user){
 
   const result=await Promise.all([
+
    db.from('likes')
     .select('post_id')
     .eq('post_id',p.id)
@@ -650,6 +796,7 @@ async function renderPost(p){
     .eq('post_id',p.id)
     .eq('user_id',user.id)
     .maybeSingle()
+
   ]);
 
   liked=result[0].data;
@@ -670,6 +817,7 @@ async function renderPost(p){
  }
 
  const el=document.createElement('article');
+
  el.className='post';
 
  el.innerHTML=`
@@ -683,6 +831,7 @@ async function renderPost(p){
   </div>
 
   <div class="post-title">${esc(p.title||'（無題）')}</div>
+
   <div class="content">${esc(p.content)}</div>
 
   ${media}
@@ -692,6 +841,7 @@ async function renderPost(p){
    <button class="secondary bookmark">${saved?'保存済み':'保存'}</button>
    <button class="secondary comments">コメント</button>
    <button class="secondary report">通報</button>
+
    ${user&&user.id===p.author_id
     ?'<button class="danger delete">削除</button>'
     :''}
@@ -710,6 +860,7 @@ async function renderPost(p){
   if(!needLogin())return;
 
   if(liked){
+
    const {error}=await db.from('likes')
     .delete()
     .eq('post_id',p.id)
@@ -718,6 +869,7 @@ async function renderPost(p){
    if(error)alert(friendlyError(error));
 
   }else{
+
    const {error}=await db.from('likes').insert({
     post_id:p.id,
     user_id:user.id
@@ -734,6 +886,7 @@ async function renderPost(p){
   if(!needLogin())return;
 
   if(saved){
+
    const {error}=await db.from('bookmarks')
     .delete()
     .eq('id',saved.id);
@@ -741,6 +894,7 @@ async function renderPost(p){
    if(error)alert(friendlyError(error));
 
   }else{
+
    const {error}=await db.from('bookmarks').insert({
     user_id:user.id,
     post_id:p.id
@@ -757,6 +911,7 @@ async function renderPost(p){
   if(!needLogin())return;
 
   const reason=prompt('通報理由を入力してください');
+
   if(!reason)return;
 
   const {error}=await db.from('reports').insert({
@@ -778,8 +933,11 @@ async function renderPost(p){
    .eq('id',p.id);
 
   if(error){
+
    alert(friendlyError(error));
+
   }else{
+
    await loadPosts(p.post_type);
    await loadHome();
   }
@@ -788,6 +946,7 @@ async function renderPost(p){
  el.querySelector('.comments').onclick=()=>{
 
   const area=el.querySelector('.commentsArea');
+
   area.classList.toggle('hidden');
 
   if(!area.classList.contains('hidden')){
@@ -850,6 +1009,7 @@ async function loadComments(postId,area){
    }
 
    const button=area.querySelector('.sendComment');
+
    button.disabled=true;
    button.textContent='送信中…';
 
@@ -870,6 +1030,7 @@ async function loadComments(postId,area){
  for(const c of comments||[]){
 
   const a=await authorName(c.author_id);
+
   const d=document.createElement('div');
 
   d.className='comment';
@@ -885,6 +1046,7 @@ async function loadComments(postId,area){
    <div class="actions">
     <button class="secondary csave">コメントを保存</button>
     <button class="secondary creport">通報</button>
+
     ${user?.id===c.author_id
      ?'<button class="secondary cedit">編集</button><button class="danger cdelete">削除</button>'
      :''}
@@ -908,6 +1070,7 @@ async function loadComments(postId,area){
    if(!needLogin())return;
 
    const reason=prompt('通報理由');
+
    if(!reason)return;
 
    const {error}=await db.from('reports').insert({
@@ -923,6 +1086,7 @@ async function loadComments(postId,area){
   d.querySelector('.cedit')?.addEventListener('click',async()=>{
 
    const v=prompt('コメントを編集',c.content);
+
    if(v===null)return;
 
    const {error}=await db.from('comments')
@@ -966,6 +1130,7 @@ async function loadComments(postId,area){
 async function loadPosts(type,containerId){
 
  const container=$(containerId||'list-'+type);
+
  if(!container)return;
 
  container.innerHTML='<div class="empty">読み込み中…</div>';
@@ -1001,63 +1166,52 @@ async function loadPosts(type,containerId){
 }
 
 /* ==================================
-   ホーム
+   ホーム・新着投稿
 ================================== */
-
 
 async function loadHome(){
 
-  // 同時実行された古い読み込みを無効化する
-  const version=++homeRenderVersion;
+ const version=++homeRenderVersion;
 
-  const home=$('homePosts');
+ const home=$('homePosts');
 
-  if(!home)return;
+ if(!home)return;
 
-  home.innerHTML='<div class="empty">読み込み中…</div>';
+ home.innerHTML='<div class="empty">読み込み中…</div>';
 
-  const {data,error}=await db.from('posts')
-    .select('*')
-    .eq('is_public',true)
-    .order('created_at',{ascending:false})
-    .limit(12);
+ const {data,error}=await db.from('posts')
+  .select('*')
+  .eq('is_public',true)
+  .order('created_at',{ascending:false})
+  .limit(12);
 
-  // 新しい読み込みが始まっていたら古い結果を使わない
-  if(version!==homeRenderVersion)return;
+ if(version!==homeRenderVersion)return;
 
-  if(error){
-    home.innerHTML='';
-    home.textContent=friendlyError(error);
-    return;
-  }
+ if(error){
 
-  postCache=data||[];
+  home.innerHTML='';
+  home.textContent=friendlyError(error);
+  return;
+ }
 
-  const fragment=document.createDocumentFragment();
+ postCache=data||[];
 
-  for(const p of postCache){
-
-    if(version!==homeRenderVersion)return;
-
-    const element=await renderPost(p);
-
-    if(version!==homeRenderVersion)return;
-
-    fragment.appendChild(element);
-  }
-
-  // 最後に一度だけ表示を入れ替える
-  if(version!==homeRenderVersion)return;
-
-  home.replaceChildren(fragment);
-
-  await loadNews('homeNews');
-}
-
+ const fragment=document.createDocumentFragment();
 
  for(const p of postCache){
-  $('homePosts').appendChild(await renderPost(p));
+
+  if(version!==homeRenderVersion)return;
+
+  const element=await renderPost(p);
+
+  if(version!==homeRenderVersion)return;
+
+  fragment.appendChild(element);
  }
+
+ if(version!==homeRenderVersion)return;
+
+ home.replaceChildren(fragment);
 
  await loadNews('homeNews');
 }
@@ -1068,13 +1222,16 @@ async function loadHome(){
 
 async function loadNews(target='newsList'){
 
+ const el=$(target);
+
+ if(!el)return;
+
+ el.innerHTML='<div class="empty">読み込み中…</div>';
+
  const {data,error}=await db.from('announcements')
   .select('*')
   .order('created_at',{ascending:false})
   .limit(30);
-
- const el=$(target);
- if(!el)return;
 
  el.innerHTML='';
 
@@ -1091,6 +1248,7 @@ async function loadNews(target='newsList'){
  for(const n of data){
 
   const d=document.createElement('div');
+
   d.className='card';
 
   d.innerHTML=`
@@ -1109,12 +1267,15 @@ async function loadNews(target='newsList'){
 
 async function loadMembers(){
 
+ const el=$('membersList');
+
+ el.innerHTML='<div class="empty">読み込み中…</div>';
+
  const {data,error}=await db.from('profiles')
   .select('id,username,display_name,bio,avatar_url,created_at')
   .order('created_at',{ascending:false})
   .limit(100);
 
- const el=$('membersList');
  el.innerHTML='';
 
  if(error){
@@ -1129,6 +1290,7 @@ async function loadMembers(){
    .eq('following_id',p.id);
 
   const d=document.createElement('div');
+
   d.className='card';
 
   d.innerHTML=`
@@ -1136,6 +1298,7 @@ async function loadMembers(){
     ${p.avatar_url
      ?`<img class="avatar" src="${esc(p.avatar_url)}" alt="">`
      :'<div class="avatar"></div>'}
+
     <div>
      <b>${esc(p.display_name||'会員')}</b>
      <div class="small">
@@ -1144,7 +1307,9 @@ async function loadMembers(){
      </div>
     </div>
    </div>
+
    <p>${esc(p.bio||'')}</p>
+
    <button class="secondary">プロフィールを見る</button>
   `;
 
@@ -1203,12 +1368,16 @@ async function openPublicProfile(id){
  }
 
  const wrap=document.createElement('div');
+
  wrap.className='panel';
 
  wrap.innerHTML=`
   <h2>${esc(p.display_name||'会員')} のプロフィール</h2>
+
   <div>@${esc(p.username||'')}</div>
+
   <p>${esc(p.bio||'')}</p>
+
   <div class="small">
    フォロワー ${followers||0}
    ・フォロー中 ${followingCount||0}
@@ -1223,6 +1392,7 @@ async function openPublicProfile(id){
  `;
 
  document.querySelector('main').prepend(wrap);
+
  wrap.scrollIntoView({behavior:'smooth'});
 
  const b=wrap.querySelector('#followBtn');
@@ -1256,11 +1426,13 @@ async function openPublicProfile(id){
    }
 
    wrap.remove();
+
    openPublicProfile(id);
   };
  }
 
  for(const p2 of posts||[]){
+
   wrap.querySelector('#userPosts')
    .appendChild(await renderPost(p2));
  }
@@ -1273,8 +1445,10 @@ async function openPublicProfile(id){
 async function loadProfile(){
 
  if(!user){
+
   $('myProfile').innerHTML='<p>ログインしてください。</p>';
   $('savedList').innerHTML='';
+
   return;
  }
 
@@ -1296,6 +1470,7 @@ async function loadProfile(){
   <textarea id="editBio">${esc(p?.bio||'')}</textarea>
 
   <button id="saveProfile">プロフィールを保存</button>
+
   <div id="profileMsg" class="small"></div>
 
   <p class="small">
@@ -1311,7 +1486,12 @@ async function loadProfile(){
   const username=$('editUsername').value.trim();
 
   if(username&&!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
-   msg('profileMsg','ユーザー名は3〜24文字の半角英数字と_にしてください。');
+
+   msg(
+    'profileMsg',
+    'ユーザー名は3〜24文字の半角英数字と_にしてください。'
+   );
+
    return;
   }
 
@@ -1323,7 +1503,10 @@ async function loadProfile(){
    })
    .eq('id',user.id);
 
-  msg('profileMsg',error?friendlyError(error):'保存しました。');
+  msg(
+   'profileMsg',
+   error?friendlyError(error):'保存しました。'
+  );
 
   if(!error)await refreshAuth();
  };
@@ -1364,8 +1547,10 @@ async function loadProfile(){
    if(c){
 
     const d=document.createElement('div');
+
     d.className='card';
     d.textContent='保存したコメント：'+c.content;
+
     $('savedList').appendChild(d);
    }
   }
@@ -1394,7 +1579,10 @@ $('sendInquiry').onclick=async()=>{
   message
  });
 
- msg('inqMsg',error?friendlyError(error):'送信しました。');
+ msg(
+  'inqMsg',
+  error?friendlyError(error):'送信しました。'
+ );
 
  if(!error){
   $('inqSubject').value='';
@@ -1409,7 +1597,9 @@ $('sendInquiry').onclick=async()=>{
 async function loadAdmin(){
 
  if(!isAdmin){
+
   $('adminStatus').textContent='管理者権限を確認できません。';
+
   return;
  }
 
@@ -1432,6 +1622,7 @@ async function loadAdmin(){
  $('adminInquiries').innerHTML='';
 
  if(r.error){
+
   $('adminReports').textContent=friendlyError(r.error);
 
  }else{
@@ -1439,6 +1630,7 @@ async function loadAdmin(){
   for(const x of r.data||[]){
 
    const d=document.createElement('div');
+
    d.className='card';
 
    d.textContent=
@@ -1449,6 +1641,7 @@ async function loadAdmin(){
  }
 
  if(i.error){
+
   $('adminInquiries').textContent=friendlyError(i.error);
 
  }else{
@@ -1456,6 +1649,7 @@ async function loadAdmin(){
   for(const x of i.data||[]){
 
    const d=document.createElement('div');
+
    d.className='card';
 
    d.textContent=
@@ -1492,6 +1686,7 @@ $('searchBtn').onclick=async()=>{
  const {data,error}=await q;
 
  const area=$('homePosts');
+
  area.innerHTML='';
 
  if(error){
@@ -1500,6 +1695,7 @@ $('searchBtn').onclick=async()=>{
  }
 
  for(const p of data||[]){
+
   area.appendChild(await renderPost(p));
  }
 
@@ -1529,5 +1725,6 @@ init();
 
 })();
 </script>
+
 </body>
 </html>
