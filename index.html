@@ -1004,22 +1004,56 @@ async function loadPosts(type,containerId){
    ホーム
 ================================== */
 
+
 async function loadHome(){
 
- const {data,error}=await db.from('posts')
-  .select('*')
-  .eq('is_public',true)
-  .order('created_at',{ascending:false})
-  .limit(12);
+  // 同時実行された古い読み込みを無効化する
+  const version=++homeRenderVersion;
 
- postCache=data||[];
+  const home=$('homePosts');
 
- $('homePosts').innerHTML='';
+  if(!home)return;
 
- if(error){
-  $('homePosts').textContent=friendlyError(error);
-  return;
- }
+  home.innerHTML='<div class="empty">読み込み中…</div>';
+
+  const {data,error}=await db.from('posts')
+    .select('*')
+    .eq('is_public',true)
+    .order('created_at',{ascending:false})
+    .limit(12);
+
+  // 新しい読み込みが始まっていたら古い結果を使わない
+  if(version!==homeRenderVersion)return;
+
+  if(error){
+    home.innerHTML='';
+    home.textContent=friendlyError(error);
+    return;
+  }
+
+  postCache=data||[];
+
+  const fragment=document.createDocumentFragment();
+
+  for(const p of postCache){
+
+    if(version!==homeRenderVersion)return;
+
+    const element=await renderPost(p);
+
+    if(version!==homeRenderVersion)return;
+
+    fragment.appendChild(element);
+  }
+
+  // 最後に一度だけ表示を入れ替える
+  if(version!==homeRenderVersion)return;
+
+  home.replaceChildren(fragment);
+
+  await loadNews('homeNews');
+}
+
 
  for(const p of postCache){
   $('homePosts').appendChild(await renderPost(p));
