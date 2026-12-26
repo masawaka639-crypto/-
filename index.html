@@ -256,7 +256,7 @@ let profile=null;
 let isAdmin=false;
 let currentPage='home';
 let postCache=[];
-
+let homeRenderVersion=0;
 const $=id=>document.getElementById(id);
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
